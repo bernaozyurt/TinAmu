@@ -8,20 +8,19 @@
   --color-primary-dark: #3730a3;
 
   /* Surfaces & Background */
-  --color-bg: #f8fafc;
+  --color-bg: #f9fafb;
   --color-surface: #ffffff;
   --color-hover: #f1f5f9;
   --color-border: #e2e8f0;
 
   /* Texte */
-  --color-text: #0f172a;
+  --color-text: #111827;
   --color-text-secondary: #64748b;
 
   /* États */
   --color-success: #22c55e;
   --color-warning: #f59e0b;
   --color-danger: #ef4444;
-  --color-danger-light: rgba(239, 68, 68, 0.1);
 
   /* Typo */
   --font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
@@ -46,7 +45,7 @@
   --color-primary-dark: #6366f1;
 
   /* Surfaces & Background */
-  --color-bg: #0f172a;
+  --color-bg: #111827;
   --color-surface: #1e293b;
   --color-hover: #334155;
   --color-border: #334155;

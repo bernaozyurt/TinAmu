@@ -27,10 +27,11 @@ def create_app():
     bcrypt.init_app(app)
     CORS(app, resources={r"/api/*": {"origins": app.config["CORS_ORIGINS"]}})
     # threading = compatible Python 3.13+ (eventlet ne l'est pas)
-    socketio.init_app(app, cors_allowed_origins="*", async_mode="threading")
+    socketio.init_app(app, cors_allowed_origins="*", async_mode="threading", allow_upgrades=False)
 
     # Import modèles — nécessaire pour que Flask-Migrate les détecte
     from app.models import user, follow, quiz, question, quiz_result  # noqa: F401 (M2)
+    from app.models import resource  # noqa: F401 (M2 — Resources)
     from app.models import conversation, message  # noqa: F401 (M3)
     from app.models import post, swipe, match  # noqa: F401 (M1 — Feed)
 
@@ -53,9 +54,13 @@ def create_app():
     from app.routes.messaging import messaging_bp
     from app.routes.search import search_bp
     from app.routes.feed import feed_bp
+    from app.routes.quiz import quiz_bp
+    from app.routes.resources import resources_bp
     app.register_blueprint(auth_bp)
     app.register_blueprint(feed_bp)
     app.register_blueprint(messaging_bp, url_prefix='/api')
     app.register_blueprint(search_bp, url_prefix='/api')
+    app.register_blueprint(quiz_bp)
+    app.register_blueprint(resources_bp)
 
     return app

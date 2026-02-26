@@ -6,6 +6,18 @@ import Register from './pages/Register/Register';
 import NotFound from './pages/NotFound/NotFound';
 import ErrorPage from './pages/ErrorPage/ErrorPage';
 
+// ── M2 : Quiz ──
+import QuizList from './pages/Quiz/QuizList';
+import QuizPlay from './pages/Quiz/QuizPlay';
+import QuizResult from './pages/Quiz/QuizResult';
+import QuizCreate from './pages/Quiz/QuizCreate';
+import Leaderboard from './pages/Quiz/Leaderboard';
+
+// ── M2 : Ressources ──
+import ResourceList from './pages/Resources/ResourceList';
+import ResourceUpload from './pages/Resources/ResourceUpload';
+import ResourceDetail from './pages/Resources/ResourceDetail';
+
 /**
  * App — Configuration du routing principal.
  *
@@ -40,8 +52,19 @@ function App() {
           <Route element={<Layout />}>
             <Route path="/" element={<Navigate to="/feed" replace />} />
             <Route path="/feed" element={<div>Feed — à implémenter (M1)</div>} />
-            <Route path="/quiz" element={<div>Quiz — à implémenter (M2)</div>} />
-            <Route path="/resources" element={<div>Ressources — à implémenter (M2)</div>} />
+
+            {/* Quiz (M2) */}
+            <Route path="/quiz" element={<QuizList />} />
+            <Route path="/quiz/create" element={<QuizCreate />} />
+            <Route path="/quiz/leaderboard" element={<Leaderboard />} />
+            <Route path="/quiz/:id" element={<QuizPlay />} />
+            <Route path="/quiz/:id/result" element={<QuizResult />} />
+
+            {/* Ressources (M2) */}
+            <Route path="/resources" element={<ResourceList />} />
+            <Route path="/resources/upload" element={<ResourceUpload />} />
+            <Route path="/resources/:id" element={<ResourceDetail />} />
+
             <Route path="/messages" element={<div>Messages — à implémenter (M3)</div>} />
             <Route path="/search" element={<div>Recherche — à implémenter (M3)</div>} />
             <Route path="/profile" element={<div>Profil — à implémenter (M4)</div>} />
@@ -56,3 +79,4 @@ function App() {
 }
 
 export default App;
+

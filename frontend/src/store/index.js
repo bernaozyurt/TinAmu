@@ -1,17 +1,15 @@
 import { configureStore } from '@reduxjs/toolkit';
 import authReducer from './slices/authSlice';
+import quizReducer from './slices/quizSlice';
+import resourcesReducer from './slices/resourceSlice';
 
 const store = configureStore({
     reducer: {
         auth: authReducer,
-        // Les autres slices seront ajoutés par chaque membre :
-        // quiz: quizReducer,       // M2
-        // resources: resourcesReducer, // M2
-        // feed: feedReducer,       // M1
-        // messages: messagesReducer,   // M3
-        // search: searchReducer,   // M4
-        // profile: profileReducer, // M4
+        quiz: quizReducer,
+        resources: resourcesReducer,
     },
 });
 
 export default store;
+

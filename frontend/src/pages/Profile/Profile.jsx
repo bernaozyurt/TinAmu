@@ -14,6 +14,7 @@ const getFullUrl = (url) => {
 const Profile = () => {
     const { id } = useParams();
     const [user, setUser] = useState(null);
+
     const [quizzes, setQuizzes] = useState([]);
     const [resources, setResources] = useState([]);
     const [posts, setPosts] = useState([]);

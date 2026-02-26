@@ -20,3 +20,6 @@ export const getFollowers = (userId) =>
 
 export const getFollowing = (userId) =>
     api.get(`/users/${userId}/following`).then(r => r.data);
+
+export const getAcceptedMatches = () =>
+    api.get('/feed/matches/accepted').then(r => r.data);

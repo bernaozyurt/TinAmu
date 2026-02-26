@@ -40,6 +40,8 @@ class Message(db.Model):
         nullable=False,
         index=True
     )
+    is_read = db.Column(db.Boolean, default=False, nullable=False)
+    is_deleted = db.Column(db.Boolean, default=False, nullable=False)
     updated_at = db.Column(
         db.DateTime,
         default=lambda: datetime.now(timezone.utc),
@@ -61,9 +63,11 @@ class Message(db.Model):
             'id': self.id,
             'conversation_id': self.conversation_id,
             'sender_id': self.sender_id,
-            'contenu': self.contenu,
+            'contenu': self.contenu if not self.is_deleted else "Message supprimé",
             'type_message': self.type_message.value,
             'file_url': self.file_url,
+            'is_read': self.is_read,
+            'is_deleted': self.is_deleted,
             'created_at': self.created_at.isoformat(),
             'updated_at': self.updated_at.isoformat(),
         }

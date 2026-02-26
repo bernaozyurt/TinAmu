@@ -14,7 +14,9 @@ from flask import Blueprint, jsonify, request
 from flask_jwt_extended import jwt_required, get_jwt_identity
 
 from app import db
-from app.models.conversation import Conversation, ConversationMember, ConversationType, MemberRole
+from app.models.conversation import (
+    Conversation, ConversationMember, MemberRole
+)
 from app.models.message import Message, MessageType
 from app.services.conversation_service import (
     create_group_conversation,
@@ -70,7 +72,9 @@ def get_conversation(conv_id):
         return jsonify({'error': 'Accès interdit.'}), 403
 
     conv = Conversation.query.get_or_404(conv_id)
-    return jsonify(conv.to_dict(include_members=True, include_last_message=True)), 200
+    return jsonify(conv.to_dict(
+        include_members=True, include_last_message=True
+    )), 200
 
 
 @messaging_bp.route('/conversations/<int:conv_id>', methods=['PUT'])
@@ -83,7 +87,9 @@ def update_conversation(conv_id):
     user_id = get_jwt_identity()
 
     if not is_admin(conv_id, user_id):
-        return jsonify({'error': 'Seul un admin peut modifier le groupe.'}), 403
+        return jsonify({
+            'error': 'Seul un admin peut modifier le groupe.'
+        }), 403
 
     conv = Conversation.query.get_or_404(conv_id)
     data = request.get_json()
@@ -189,3 +195,72 @@ def create_message(conv_id):
     db.session.commit()
 
     return jsonify(msg.to_dict()), 201
+
+
+@messaging_bp.route(
+    '/conversations/<int:conv_id>/messages/<int:msg_id>', methods=['PUT']
+)
+@jwt_required()
+def edit_message(conv_id, msg_id):
+    """Éditer un message envoyé par l'utilisateur."""
+    user_id = get_jwt_identity()
+    data = request.get_json()
+    contenu = data.get('contenu')
+
+    if not contenu:
+        return jsonify({'error': 'Le contenu est requis.'}), 422
+
+    msg = Message.query.get_or_404(msg_id)
+
+    if msg.conversation_id != conv_id:
+        return jsonify({'error': 'Message hors conversation.'}), 400
+    if msg.sender_id != user_id:
+        return jsonify({'error': 'Action non autorisée.'}), 403
+    if msg.is_deleted:
+        return jsonify({
+            'error': 'Impossible de modifier un message supprimé.'
+        }), 400
+
+    msg.contenu = contenu
+    db.session.commit()
+
+    return jsonify(msg.to_dict()), 200
+
+
+@messaging_bp.route(
+    '/conversations/<int:conv_id>/messages/<int:msg_id>', methods=['DELETE']
+)
+@jwt_required()
+def delete_message(conv_id, msg_id):
+    """Supprimer (soft delete) un message."""
+    user_id = get_jwt_identity()
+    msg = Message.query.get_or_404(msg_id)
+
+    if msg.conversation_id != conv_id:
+        return jsonify({'error': 'Message hors conversation.'}), 400
+    if msg.sender_id != user_id:
+        return jsonify({'error': 'Action non autorisée.'}), 403
+
+    msg.is_deleted = True
+    db.session.commit()
+
+    return jsonify(msg.to_dict()), 200
+
+
+@messaging_bp.route('/conversations/<int:conv_id>/read', methods=['PATCH'])
+@jwt_required()
+def mark_as_read(conv_id):
+    """Marquer tous les messages reçus de cette conversation comme lus."""
+    user_id = get_jwt_identity()
+
+    if not is_member(conv_id, user_id):
+        return jsonify({'error': 'Accès interdit.'}), 403
+
+    # Marquer comme lus les messages dont l'utilisateur n'est PAS l'expéditeur
+    Message.query.filter_by(conversation_id=conv_id, is_read=False).filter(
+        Message.sender_id != user_id
+    ).update({Message.is_read: True}, synchronize_session=False)
+
+    db.session.commit()
+
+    return jsonify({'message': 'Conversation marquée comme lue.'}), 200

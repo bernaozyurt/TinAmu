@@ -69,6 +69,17 @@
     font-size: 1.2rem;
 }
 
+.own-post-indicator {
+    padding: 1.2rem 2.5rem;
+    background: rgba(255, 255, 255, 0.05);
+    color: #94a3b8;
+    border-radius: 16px;
+    font-size: 1rem;
+    font-style: italic;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    text-align: center;
+}
+
 .author-info p {
     margin: 0.2rem 0 0;
     color: #94a3b8;

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import axios from 'axios';
+import ConnectionRequests from './ConnectionRequests';
 import './Profile.css';
 
 const getFullUrl = (url) => {
@@ -19,6 +20,7 @@ const Profile = () => {
     const [resources, setResources] = useState([]);
     const [posts, setPosts] = useState([]);
     const [activeTab, setActiveTab] = useState('quiz');
+    const [pendingRequests, setPendingRequests] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
 
@@ -66,6 +68,12 @@ const Profile = () => {
                 console.log("Fetching posts for:", userData.id);
                 const postsRes = await axios.get(`${import.meta.env.VITE_API_URL}/feed/users/${userData.id}`, config);
                 setPosts(Array.isArray(postsRes.data) ? postsRes.data : []);
+
+                // Get Pending Requests if isMe
+                if (isMe) {
+                    const reqRes = await axios.get(`${import.meta.env.VITE_API_URL}/feed/requests`, config);
+                    setPendingRequests(reqRes.data || []);
+                }
 
                 console.log("All data fetched successfully");
                 setLoading(false);
@@ -148,6 +156,14 @@ const Profile = () => {
                     >
                         Mes Postes ({posts.length})
                     </button>
+                    {isMe && (
+                        <button
+                            className={`tab-btn ${activeTab === 'requests' ? 'active' : ''}`}
+                            onClick={() => setActiveTab('requests')}
+                        >
+                            Demandes {pendingRequests.length > 0 && <span className="tab-badge">{pendingRequests.length}</span>}
+                        </button>
+                    )}
                 </nav>
 
                 <div className="tab-pane">
@@ -201,6 +217,10 @@ const Profile = () => {
                                 </div>
                             )) : <p className="empty-msg">Aucun poste créé pour le moment.</p>}
                         </div>
+                    )}
+
+                    {activeTab === 'requests' && isMe && (
+                        <ConnectionRequests />
                     )}
                 </div>
             </div>

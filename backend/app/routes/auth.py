@@ -35,7 +35,8 @@ def _require_fields(data: dict, *fields):
     """Lève 422 si un champ obligatoire est absent du body JSON."""
     missing = [f for f in fields if not data.get(f)]
     if missing:
-        return jsonify({"message": f"Champs manquants : {', '.join(missing)}"}), 422
+        msg = f"Champs manquants : {', '.join(missing)}"
+        return jsonify({"message": msg}), 422
     return None
 
 
@@ -58,12 +59,16 @@ def register():
     """
     data = request.get_json(silent=True) or {}
 
-    err = _require_fields(data, "student_id", "email_univ", "nom", "prenom", "password", "niveau")
+    err = _require_fields(
+        data, "student_id", "email_univ", "nom", "prenom", "password", "niveau"
+    )
     if err:
         return err
 
     if len(data["password"]) < 6:
-        return jsonify({"message": "Le mot de passe doit contenir au moins 6 caractères."}), 422
+        return jsonify({
+            "message": "Le mot de passe doit contenir au moins 6 caractères."
+        }), 422
 
     try:
         result = register_user(data)
@@ -174,7 +179,9 @@ def register_jwt_error_handlers(jwt):
 
     @jwt.expired_token_loader
     def expired_token(_header, _payload):
-        return jsonify({"message": "Token expiré. Veuillez vous reconnecter."}), 401
+        return jsonify({
+            "message": "Token expiré. Veuillez vous reconnecter."
+        }), 401
 
     @jwt.invalid_token_loader
     def invalid_token(reason):
@@ -186,4 +193,6 @@ def register_jwt_error_handlers(jwt):
 
     @jwt.revoked_token_loader
     def revoked_token(_header, _payload):
-        return jsonify({"message": "Token révoqué. Veuillez vous reconnecter."}), 401
+        return jsonify({
+            "message": "Token révoqué. Veuillez vous reconnecter."
+        }), 401

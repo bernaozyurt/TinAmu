@@ -4,7 +4,7 @@ Issue #28 : prototype basique send_message + new_message.
 """
 
 from flask_jwt_extended import decode_token
-from flask_socketio import emit, join_room, leave_room
+from flask_socketio import emit, join_room
 
 from app import socketio, db
 from app.models.message import Message, MessageType
@@ -60,7 +60,11 @@ def handle_join(data):
         return
 
     join_room(f'conv_{conv_id}')
-    emit('joined', {'conversation_id': conv_id, 'user_id': user_id}, room=f'conv_{conv_id}')
+    emit(
+        'joined',
+        {'conversation_id': conv_id, 'user_id': user_id},
+        room=f'conv_{conv_id}'
+    )
 
 
 @socketio.on('send_message')

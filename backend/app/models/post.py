@@ -18,23 +18,23 @@ from app import db
 
 
 class PostTypeEnum(enum.Enum):
-    AIDE_OFFERTE  = "AIDE_OFFERTE"
+    AIDE_OFFERTE = "AIDE_OFFERTE"
     AIDE_DEMANDEE = "AIDE_DEMANDEE"
-    PARTAGE       = "PARTAGE"
+    PARTAGE = "PARTAGE"
 
 
 class ThematiqueEnum(enum.Enum):
-    STAGE       = "STAGE"
-    ALTERNANCE  = "ALTERNANCE"
-    COURS       = "COURS"
-    PROJET      = "PROJET"
-    AUTRE       = "AUTRE"
+    STAGE = "STAGE"
+    ALTERNANCE = "ALTERNANCE"
+    COURS = "COURS"
+    PROJET = "PROJET"
+    AUTRE = "AUTRE"
 
 
 class PostStatusEnum(enum.Enum):
-    ACTIF   = "ACTIF"
-    EXPIRE  = "EXPIRE"
-    RESOLU  = "RESOLU"
+    ACTIF = "ACTIF"
+    EXPIRE = "EXPIRE"
+    RESOLU = "RESOLU"
 
 
 class Post(db.Model):
@@ -54,8 +54,8 @@ class Post(db.Model):
     )
 
     # ── Catégorisation ────────────────────────────────────────────────
-    type       = db.Column(db.Enum(PostTypeEnum),    nullable=False)
-    thematique = db.Column(db.Enum(ThematiqueEnum),  nullable=False)
+    type = db.Column(db.Enum(PostTypeEnum), nullable=False)
+    thematique = db.Column(db.Enum(ThematiqueEnum), nullable=False)
     status     = db.Column(
         db.Enum(PostStatusEnum),
         nullable=False,
@@ -63,8 +63,8 @@ class Post(db.Model):
     )
 
     # ── Contenu ───────────────────────────────────────────────────────
-    titre   = db.Column(db.String(200), nullable=False)
-    contenu = db.Column(db.Text,        nullable=False)
+    titre = db.Column(db.String(200), nullable=False)
+    contenu = db.Column(db.Text, nullable=False)
 
     # tags stockés en JSON : ex. ["Python", "ML", "stage"]
     tags = db.Column(db.JSON, nullable=True, default=list)
@@ -80,7 +80,9 @@ class Post(db.Model):
     )
 
     # ── Relations ─────────────────────────────────────────────────────
-    author = db.relationship("User", backref=db.backref("posts", lazy="dynamic"))
+    author = db.relationship(
+        "User", backref=db.backref("posts", lazy="dynamic")
+    )
     swipes = db.relationship(
         "Swipe", backref="post",
         lazy="dynamic",
@@ -90,16 +92,16 @@ class Post(db.Model):
 
     def to_dict(self):
         return {
-            "id":          self.id,
-            "author":      self.author.to_dict() if self.author else None,
-            "type":        self.type.value,
-            "thematique":  self.thematique.value,
-            "status":      self.status.value,
-            "titre":       self.titre,
-            "contenu":     self.contenu,
-            "tags":        self.tags or [],
+            "id": self.id,
+            "author": self.author.to_dict() if self.author else None,
+            "type": self.type.value,
+            "thematique": self.thematique.value,
+            "status": self.status.value,
+            "titre": self.titre,
+            "contenu": self.contenu,
+            "tags": self.tags or [],
             "likes_count": self.likes_count,
-            "created_at":  self.created_at.isoformat(),
+            "created_at": self.created_at.isoformat(),
         }
 
     def __repr__(self):

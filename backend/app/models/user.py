@@ -17,9 +17,15 @@ class User(db.Model):
     __tablename__ = "users"
 
     # ── Identité ──────────────────────────────────────────────
-    id = db.Column(db.String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
-    student_id = db.Column(db.String(20), unique=True, nullable=False, index=True)
-    email_univ = db.Column(db.String(150), unique=True, nullable=False, index=True)
+    id = db.Column(
+        db.String(36), primary_key=True, default=lambda: str(uuid.uuid4())
+    )
+    student_id = db.Column(
+        db.String(20), unique=True, nullable=False, index=True
+    )
+    email_univ = db.Column(
+        db.String(150), unique=True, nullable=False, index=True
+    )
     nom = db.Column(db.String(80), nullable=False)
     prenom = db.Column(db.String(80), nullable=False)
     password_hash = db.Column(db.String(255), nullable=False)
@@ -85,4 +91,7 @@ class User(db.Model):
         return data
 
     def __repr__(self):
-        return f"<User {self.prenom} {self.nom} | {self.niveau.value} | {self.student_id}>"
+        return (
+            f"<User {self.prenom} {self.nom} | {self.niveau.value} | "
+            f"{self.student_id}>"
+        )

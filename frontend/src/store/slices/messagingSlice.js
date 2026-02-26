@@ -50,6 +50,50 @@ export const createGroup = createAsyncThunk(
     }
 );
 
+export const editMessageAsync = createAsyncThunk(
+    'messaging/editMessage',
+    async ({ convId, msgId, contenu }, { rejectWithValue }) => {
+        try {
+            return await msgApi.editMessage(convId, msgId, contenu);
+        } catch (err) {
+            return rejectWithValue(err.response?.data?.error || 'Erreur');
+        }
+    }
+);
+
+export const deleteMessageAsync = createAsyncThunk(
+    'messaging/deleteMessage',
+    async ({ convId, msgId }, { rejectWithValue }) => {
+        try {
+            return await msgApi.deleteMessage(convId, msgId);
+        } catch (err) {
+            return rejectWithValue(err.response?.data?.error || 'Erreur');
+        }
+    }
+);
+
+export const markAsReadAsync = createAsyncThunk(
+    'messaging/markAsRead',
+    async ({ convId }, { rejectWithValue }) => {
+        try {
+            return await msgApi.markAsRead(convId);
+        } catch (err) {
+            return rejectWithValue(err.response?.data?.error || 'Erreur');
+        }
+    }
+);
+
+export const updateGroupAsync = createAsyncThunk(
+    'messaging/updateGroup',
+    async ({ convId, data }, { rejectWithValue }) => {
+        try {
+            return await msgApi.updateConversation(convId, data);
+        } catch (err) {
+            return rejectWithValue(err.response?.data?.error || 'Erreur');
+        }
+    }
+);
+
 // ─── Slice ───────────────────────────────────────────────────
 
 const messagingSlice = createSlice({
@@ -114,6 +158,36 @@ const messagingSlice = createSlice({
             .addCase(createGroup.fulfilled, (state, action) => {
                 state.conversations.unshift(action.payload);
                 state.activeConversation = action.payload;
+            })
+            // editMessage
+            .addCase(editMessageAsync.fulfilled, (state, action) => {
+                const updated = action.payload;
+                const index = state.messages.findIndex(m => m.id === updated.id);
+                if (index !== -1) {
+                    state.messages[index] = updated;
+                }
+            })
+            // deleteMessage
+            .addCase(deleteMessageAsync.fulfilled, (state, action) => {
+                const updated = action.payload;
+                const index = state.messages.findIndex(m => m.id === updated.id);
+                if (index !== -1) {
+                    state.messages[index] = updated;
+                }
+            })
+            // markAsRead
+            .addCase(markAsReadAsync.fulfilled, (state) => {
+                state.messages = state.messages.map(m => ({ ...m, is_read: true }));
+            })
+            // updateGroup
+            .addCase(updateGroupAsync.fulfilled, (state, action) => {
+                const updated = action.payload;
+                state.conversations = state.conversations.map(c =>
+                    c.id === updated.id ? updated : c
+                );
+                if (state.activeConversation?.id === updated.id) {
+                    state.activeConversation = updated;
+                }
             });
     },
 });

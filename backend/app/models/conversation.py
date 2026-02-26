@@ -107,12 +107,16 @@ class ConversationMember(db.Model):
         db.UniqueConstraint('conversation_id', 'user_id', name='uq_conv_member'),
     )
 
+    # Relation vers l'utilisateur
+    user = db.relationship("User", backref=db.backref("memberships", lazy="dynamic"))
+
     def to_dict(self):
         """Sérialisation JSON."""
         return {
             'id': self.id,
             'conversation_id': self.conversation_id,
             'user_id': self.user_id,
+            'user': self.user.to_dict() if self.user else None,
             'role': self.role.value,
             'joined_at': self.joined_at.isoformat(),
         }

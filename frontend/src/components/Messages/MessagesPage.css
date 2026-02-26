@@ -174,20 +174,46 @@
   background: var(--color-surface);
   border-bottom: 1px solid var(--color-border);
   box-shadow: var(--shadow-sm);
+  flex-shrink: 0;
 }
 
 .chat-header-icon {
   font-size: 1.6rem;
 }
 
+.chat-header-info {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
 .chat-header h3 {
   font-size: 1.05rem;
   font-weight: 600;
+  margin: 0;
 }
 
 .chat-header-members {
   font-size: 0.8rem;
   color: var(--color-text-secondary);
+}
+
+.btn-manage-group {
+  padding: 6px 14px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text-secondary);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-manage-group:hover {
+  background: var(--color-bg);
+  border-color: var(--color-primary);
+  color: var(--color-primary);
 }
 
 .chat-messages {
@@ -229,6 +255,60 @@
   padding: 10px 16px;
   border-radius: var(--radius-lg);
   position: relative;
+  max-width: 100%;
+}
+
+.message-content {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.message-actions {
+  display: none;
+  gap: 6px;
+  opacity: 0.6;
+}
+
+.message-bubble:hover .message-actions {
+  display: flex;
+}
+
+.message-actions button {
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 0.85rem;
+  padding: 2px;
+  border-radius: 4px;
+  transition: background 0.2s;
+}
+
+.message-actions button:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.message-footer {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.message-status {
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.message-status.read {
+  color: #38bdf8;
+}
+
+.message.deleted .message-bubble {
+  font-style: italic;
+  opacity: 0.6;
 }
 
 .message.sent .message-bubble {
@@ -254,21 +334,45 @@
   display: block;
   font-size: 0.7rem;
   opacity: 0.7;
-  margin-top: 4px;
-  text-align: right;
 }
 
 /* ── Input message ─────────────────────────────────────────────── */
 
 .chat-input {
   display: flex;
-  gap: 10px;
-  padding: 16px 24px;
+  flex-direction: column;
   background: var(--color-surface);
   border-top: 1px solid var(--color-border);
 }
 
-.chat-input input {
+.edit-indicator {
+  padding: 8px 16px;
+  background: rgba(56, 189, 248, 0.1);
+  border-bottom: 1px solid rgba(56, 189, 248, 0.2);
+  font-size: 0.8rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: #38bdf8;
+}
+
+.edit-indicator button {
+  background: none;
+  border: 1px solid #38bdf8;
+  color: #38bdf8;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 0.7rem;
+  cursor: pointer;
+}
+
+.input-wrapper {
+  display: flex;
+  gap: 10px;
+  padding: 16px 24px;
+}
+
+.input-wrapper input {
   flex: 1;
   padding: 12px 18px;
   border: 1px solid var(--color-border);
@@ -276,15 +380,16 @@
   font-size: 0.92rem;
   background: var(--color-bg);
   transition: border-color 0.2s, box-shadow 0.2s;
+  color: var(--color-text);
 }
 
-.chat-input input:focus {
+.input-wrapper input:focus {
   outline: none;
   border-color: var(--color-primary);
   box-shadow: 0 0 0 3px var(--color-primary-light);
 }
 
-.chat-input button {
+.input-wrapper button {
   padding: 12px 24px;
   background: var(--color-primary);
   color: white;
@@ -295,12 +400,12 @@
   transition: background-color 0.2s, transform 0.1s;
 }
 
-.chat-input button:hover:not(:disabled) {
+.input-wrapper button:hover:not(:disabled) {
   background: var(--color-primary-dark);
   transform: scale(1.02);
 }
 
-.chat-input button:disabled {
+.input-wrapper button:disabled {
   opacity: 0.5;
   cursor: not-allowed;
 }

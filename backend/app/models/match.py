@@ -50,6 +50,12 @@ class Match(db.Model):
         nullable=True,   # FK vers conversations sera ajoutée par M3
     )
 
+    # ── Statut du match ───────────────────────────────────────────────
+    # PENDING: en attente (clic Connecter)
+    # ACCEPTED: accepté (par l'auteur ou match mutuel)
+    # REJECTED: refusé par l'auteur
+    status = db.Column(db.String(20), default="PENDING", nullable=False)
+
     # ── Méta ──────────────────────────────────────────────────────────
     created_at = db.Column(
         db.DateTime,
@@ -67,8 +73,10 @@ class Match(db.Model):
             "id":              self.id,
             "user1_id":        self.user1_id,
             "user2_id":        self.user2_id,
+            "requester":       self.user1.to_dict() if self.user1 else None,
             "post_id":         self.post_id,
             "conversation_id": self.conversation_id,
+            "status":          self.status,
             "created_at":      self.created_at.isoformat(),
         }
 

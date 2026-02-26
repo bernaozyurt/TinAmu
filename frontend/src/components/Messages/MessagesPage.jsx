@@ -10,6 +10,9 @@ import {
     sendNewMessage,
     setActiveConversation,
     addRealtimeMessage,
+    editMessageAsync,
+    deleteMessageAsync,
+    markAsReadAsync,
 } from '../../store/slices/messagingSlice';
 import {
     connectSocket,
@@ -20,6 +23,7 @@ import {
     disconnectSocket,
 } from '../../services/socketService';
 import CreateGroupModal from './CreateGroupModal';
+import ManageGroupModal from './ManageGroupModal';
 import './MessagesPage.css';
 
 function MessagesPage() {
@@ -29,6 +33,8 @@ function MessagesPage() {
     const [newMsg, setNewMsg] = useState('');
     const [searchTerm, setSearchTerm] = useState('');
     const [showCreateGroup, setShowCreateGroup] = useState(false);
+    const [showManageGroup, setShowManageGroup] = useState(false);
+    const [editingMsg, setEditingMsg] = useState(null);
     const messagesEndRef = useRef(null);
 
     // Charger les conversations au montage
@@ -59,15 +65,20 @@ function MessagesPage() {
     useEffect(() => {
         onNewMessage((msg) => {
             dispatch(addRealtimeMessage(msg));
+            // Si on est sur la conversation active, on marque comme lu
+            if (activeConversation && msg.conversation_id === activeConversation.id && msg.sender_id !== user?.id) {
+                dispatch(markAsReadAsync({ convId: activeConversation.id }));
+            }
         });
         return () => offNewMessage();
-    }, [dispatch]);
+    }, [dispatch, activeConversation, user]);
 
     // Charger les messages quand on sélectionne une conversation
     useEffect(() => {
         if (activeConversation) {
             dispatch(fetchMessages({ convId: activeConversation.id }));
             joinConversation(activeConversation.id);
+            dispatch(markAsReadAsync({ convId: activeConversation.id }));
         }
     }, [activeConversation, dispatch]);
 
@@ -79,8 +90,35 @@ function MessagesPage() {
     const handleSend = (e) => {
         e.preventDefault();
         if (!newMsg.trim() || !activeConversation) return;
-        dispatch(sendNewMessage({ convId: activeConversation.id, contenu: newMsg.trim() }));
+
+        if (editingMsg) {
+            dispatch(editMessageAsync({
+                convId: activeConversation.id,
+                msgId: editingMsg.id,
+                contenu: newMsg.trim()
+            }));
+            setEditingMsg(null);
+        } else {
+            dispatch(sendNewMessage({ convId: activeConversation.id, contenu: newMsg.trim() }));
+        }
         setNewMsg('');
+    };
+
+    const handleStartEdit = (msg) => {
+        if (msg.is_deleted) return;
+        setEditingMsg(msg);
+        setNewMsg(msg.contenu);
+    };
+
+    const handleCancelEdit = () => {
+        setEditingMsg(null);
+        setNewMsg('');
+    };
+
+    const handleDelete = (msgId) => {
+        if (window.confirm('Supprimer ce message ?')) {
+            dispatch(deleteMessageAsync({ convId: activeConversation.id, msgId }));
+        }
     };
 
     const getConversationName = (conv) => {
@@ -88,6 +126,7 @@ function MessagesPage() {
         if (conv.type === 'GENERALE') return `💬 ${conv.niveau}`;
         if (conv.type === 'PRIVEE' && conv.members?.length) {
             const other = conv.members.find(m => m.user_id !== user?.id);
+            if (other && other.user) return `${other.user.prenom} ${other.user.nom}`;
             return other ? `Conversation privée` : 'Privée';
         }
         return `Conversation #${conv.id}`;
@@ -168,26 +207,49 @@ function MessagesPage() {
                     <>
                         <div className="chat-header">
                             <div className="chat-header-icon">{getConversationIcon(activeConversation)}</div>
-                            <div>
+                            <div className="chat-header-info">
                                 <h3>{getConversationName(activeConversation)}</h3>
                                 <span className="chat-header-members">
                                     {activeConversation.members?.length || 0} membre(s)
                                 </span>
                             </div>
+                            {activeConversation.type === 'GROUPE_PERSO' && activeConversation.members?.some(m => m.user_id === user?.id && m.role === 'ADMIN') && (
+                                <button className="btn-manage-group" onClick={() => setShowManageGroup(true)}>
+                                    ⚙️ Gérer
+                                </button>
+                            )}
                         </div>
 
                         <div className="chat-messages">
                             {[...messages].reverse().map(msg => (
                                 <div
                                     key={msg.id}
-                                    className={`message ${msg.sender_id === user?.id ? 'sent' : 'received'}`}
+                                    className={`message ${msg.sender_id === user?.id ? 'sent' : 'received'} ${msg.is_deleted ? 'deleted' : ''}`}
                                 >
-                                    {msg.sender && (
+                                    {msg.sender && msg.sender_id !== user?.id && (
                                         <div className="message-sender">{msg.sender.prenom}</div>
                                     )}
                                     <div className="message-bubble">
-                                        <p>{msg.contenu}</p>
-                                        <span className="message-time">{formatTime(msg.created_at)}</span>
+                                        <div className="message-content">
+                                            <p>{msg.contenu}</p>
+                                            {msg.sender_id === user?.id && !msg.is_deleted && (
+                                                <div className="message-actions">
+                                                    <button onClick={() => handleStartEdit(msg)} title="Modifier">✏️</button>
+                                                    <button onClick={() => handleDelete(msg.id)} title="Supprimer">🗑️</button>
+                                                </div>
+                                            )}
+                                        </div>
+                                        <div className="message-footer">
+                                            <span className="message-time">
+                                                {msg.updated_at !== msg.created_at && !msg.is_deleted && 'Modifié • '}
+                                                {formatTime(msg.created_at)}
+                                            </span>
+                                            {msg.sender_id === user?.id && !msg.is_deleted && (
+                                                <span className={`message-status ${msg.is_read ? 'read' : ''}`}>
+                                                    {msg.is_read ? '✓✓ Lu' : '✓ Envoyé'}
+                                                </span>
+                                            )}
+                                        </div>
                                     </div>
                                 </div>
                             ))}
@@ -195,16 +257,23 @@ function MessagesPage() {
                         </div>
 
                         <form className="chat-input" onSubmit={handleSend}>
-                            <input
-                                type="text"
-                                placeholder="Écrivez un message..."
-                                value={newMsg}
-                                onChange={e => setNewMsg(e.target.value)}
-                                autoFocus
-                            />
-                            <button type="submit" disabled={!newMsg.trim()}>
-                                Envoyer
-                            </button>
+                            {editingMsg && (
+                                <div className="edit-indicator">
+                                    Édition en cours... <button type="button" onClick={handleCancelEdit}>Annuler</button>
+                                </div>
+                            )}
+                            <div className="input-wrapper">
+                                <input
+                                    type="text"
+                                    placeholder={editingMsg ? "Modifier votre message..." : "Écrivez un message..."}
+                                    value={newMsg}
+                                    onChange={e => setNewMsg(e.target.value)}
+                                    autoFocus
+                                />
+                                <button type="submit" disabled={!newMsg.trim()}>
+                                    {editingMsg ? 'Mettre à jour' : 'Envoyer'}
+                                </button>
+                            </div>
                         </form>
                     </>
                 )}
@@ -212,6 +281,13 @@ function MessagesPage() {
 
             {showCreateGroup && (
                 <CreateGroupModal onClose={() => setShowCreateGroup(false)} />
+            )}
+
+            {showManageGroup && activeConversation && (
+                <ManageGroupModal
+                    conversation={activeConversation}
+                    onClose={() => setShowManageGroup(false)}
+                />
             )}
         </div>
     );

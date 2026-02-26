@@ -69,8 +69,14 @@ class Swipe(db.Model):
     )
 
     # ── Relations ─────────────────────────────────────────────────────
-    swiper      = db.relationship("User", foreign_keys=[swiper_id],      backref=db.backref("swipes_done",     lazy="dynamic"))
-    post_author = db.relationship("User", foreign_keys=[post_author_id], backref=db.backref("swipes_received", lazy="dynamic"))
+    swiper = db.relationship(
+        "User", foreign_keys=[swiper_id],
+        backref=db.backref("swipes_done", lazy="dynamic")
+    )
+    post_author = db.relationship(
+        "User", foreign_keys=[post_author_id],
+        backref=db.backref("swipes_received", lazy="dynamic")
+    )
 
     def to_dict(self):
         return {
@@ -83,4 +89,7 @@ class Swipe(db.Model):
         }
 
     def __repr__(self):
-        return f"<Swipe {self.swiper_id} → {self.direction.value} on post {self.post_id}>"
+        return (
+            f"<Swipe {self.swiper_id} → {self.direction.value} "
+            f"on post {self.post_id}>"
+        )

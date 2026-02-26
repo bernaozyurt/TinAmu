@@ -13,13 +13,18 @@ const PostDetail = () => {
     const [error, setError] = useState(null);
     const [connecting, setConnecting] = useState(false);
     const [connected, setConnected] = useState(false);
+    const [matchStatus, setMatchStatus] = useState(null); // 'PENDING', 'ACCEPTED', etc.
 
     useEffect(() => {
         const fetchPost = async () => {
             setLoading(true);
             try {
                 const response = await api.get(`/feed/posts/${id}`);
-                setPost(response.data);
+                const data = response.data;
+                setPost(data);
+                if (data.match_status) {
+                    setMatchStatus(data.match_status);
+                }
                 setLoading(false);
             } catch (err) {
                 console.error("Error fetching post detail:", err);
@@ -35,14 +40,18 @@ const PostDetail = () => {
         setConnecting(true);
         try {
             const response = await api.post(`/feed/posts/${id}/connect`);
+            const match = response.data.match;
+            setMatchStatus(match.status);
             setConnected(true);
             setConnecting(false);
 
-            // Rediriger vers la messagerie avec l'ID de la conversation
-            const convId = response.data.conversation_id;
-            setTimeout(() => {
-                navigate(`/messages?convId=${convId}`);
-            }, 1000);
+            // Ne pas rediriger immédiatement si c'est seulement PENDING
+            if (match.status === 'ACCEPTED') {
+                const convId = match.conversation_id;
+                setTimeout(() => {
+                    navigate(`/messages?convId=${convId}`);
+                }, 1500);
+            }
         } catch (err) {
             console.error("Error connecting to post:", err);
             setError(err.response?.data?.message || "Erreur lors de la connexion.");
@@ -100,11 +109,14 @@ const PostDetail = () => {
                         </div>
                     ) : (
                         <button
-                            className={`contact-btn ${connected ? 'connected' : ''}`}
+                            className={`contact-btn ${connected || matchStatus ? 'connected' : ''}`}
                             onClick={handleConnect}
-                            disabled={connecting || connected}
+                            disabled={connecting || connected || matchStatus}
                         >
-                            {connecting ? 'Connexion...' : connected ? '👍 Match & Discussion créés !' : '❤️ Connecter'}
+                            {connecting ? 'Connexion...' :
+                                matchStatus === 'ACCEPTED' ? '👍 Match & Discussion !' :
+                                    (connected || matchStatus === 'PENDING') ? '📩 Demande envoyée' :
+                                        '❤️ Connecter'}
                         </button>
                     )}
                 </div>

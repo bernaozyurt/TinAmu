@@ -77,7 +77,7 @@ def create_resource():
     from flask import current_app
 
     user_id = get_jwt_identity()
-    
+
     # On gère le multipart/form-data ou le JSON
     if request.content_type and 'multipart/form-data' in request.content_type:
         data = request.form
@@ -102,7 +102,7 @@ def create_resource():
         # On peut préfixer par l'ID user ou un timestamp pour éviter les collisions
         import time
         filename = f"{int(time.time())}_{filename}"
-        
+
         file_path = os.path.join(current_app.config['UPLOAD_FOLDER'], filename)
         file.save(file_path)
         # L'URL devient celle de notre serveur
@@ -169,7 +169,9 @@ def rate_resource(resource_id):
 
     rating_value = data.get('rating')
     if not rating_value or not (1 <= int(rating_value) <= 5):
-        return jsonify({'message': 'La note doit être un entier entre 1 et 5'}), 422
+        return jsonify({
+            'message': 'La note doit être un entier entre 1 et 5'
+        }), 422
 
     existing = ResourceRating.query.filter_by(
         resource_id=resource_id, user_id=user_id

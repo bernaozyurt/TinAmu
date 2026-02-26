@@ -27,3 +27,12 @@ export const getMessages = (convId, page = 1) =>
 
 export const sendMessage = (convId, contenu, typeMessage = 'TEXTE') =>
     api.post(`/conversations/${convId}/messages`, { contenu, type_message: typeMessage }).then(r => r.data);
+
+export const editMessage = (convId, msgId, contenu) =>
+    api.put(`/conversations/${convId}/messages/${msgId}`, { contenu }).then(r => r.data);
+
+export const deleteMessage = (convId, msgId) =>
+    api.delete(`/conversations/${convId}/messages/${msgId}`).then(r => r.data);
+
+export const markAsRead = (convId) =>
+    api.patch(`/conversations/${convId}/read`).then(r => r.data);

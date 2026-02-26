@@ -43,7 +43,7 @@ def list_quizzes():
             query = query.filter_by(difficulty=DifficultyEnum(difficulty))
         except ValueError:
             return jsonify({'message': 'Difficulté invalide'}), 400
-    
+
     if author_id:
         query = query.filter_by(created_by=author_id)
 
@@ -73,7 +73,9 @@ def create_quiz():
         difficulty  — FACILE | MOYEN | DIFFICILE (défaut: MOYEN)
         time_limit  — en secondes (optionnel)
         is_published — bool (défaut: false)
-        questions   — liste de { text, order, options: [{ text, is_correct, order }] }
+        questions   — liste de {
+            text, order, options: [{ text, is_correct, order }]
+        }
     """
     user_id = get_jwt_identity()
     data = request.get_json(silent=True) or {}
@@ -84,7 +86,8 @@ def create_quiz():
     try:
         difficulty = DifficultyEnum(data.get('difficulty', 'MOYEN'))
     except ValueError:
-        return jsonify({'message': 'Difficulté invalide. Valeurs : FACILE, MOYEN, DIFFICILE'}), 422
+        msg = 'Difficulté invalide. Valeurs : FACILE, MOYEN, DIFFICILE'
+        return jsonify({'message': msg}), 422
 
     quiz = Quiz(
         title=data['title'],
@@ -266,12 +269,13 @@ def submit_quiz(quiz_id):
     user_id = get_jwt_identity()
     quiz = Quiz.query.get_or_404(quiz_id)
     data = request.get_json(silent=True) or {}
-    answers = data.get('answers', {})
 
     score = 0
     total_questions = quiz.questions.count()
 
-    # answers est une liste de {'question_id': ..., 'option_id': ..., 'text_answer': ...}
+    # answers est une liste de {
+    #   'question_id': ..., 'option_id': ..., 'text_answer': ...
+    # }
     for ans_data in data.get('answers', []):
         q_id = ans_data.get('question_id')
         question = Question.query.get(q_id)
@@ -282,17 +286,23 @@ def submit_quiz(quiz_id):
             opt_id = ans_data.get('option_id')
             if opt_id:
                 option = Option.query.get(opt_id)
-                if option and option.question_id == question.id and option.is_correct:
+                if (option and option.question_id == question.id
+                        and option.is_correct):
                     score += 1
         elif question.type == QuestionType.SHORT_ANSWER:
             text_ans = ans_data.get('text_answer', '').strip().lower()
-            # On récupère la bonne réponse (l'option unique marquée correcte)
-            correct_opt = Option.query.filter_by(question_id=question.id, is_correct=True).first()
+            # On récupère la bonne réponse
+            # (l'option unique marquée correcte)
+            correct_opt = Option.query.filter_by(
+                question_id=question.id, is_correct=True
+            ).first()
             if correct_opt and correct_opt.text.strip().lower() == text_ans:
                 score += 1
 
     # Enregistrer le résultat (ou mettre à jour si déjà existant)
-    result = QuizResult.query.filter_by(quiz_id=quiz_id, user_id=user_id).first()
+    result = QuizResult.query.filter_by(
+        quiz_id=quiz_id, user_id=user_id
+    ).first()
     if result:
         result.score = score
         result.total_questions = total_questions

@@ -8,9 +8,15 @@ class QuizResult(db.Model):
     __tablename__ = "quiz_results"
 
     # ── Identité ──────────────────────────────────────────────
-    id = db.Column(db.String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
-    quiz_id = db.Column(db.String(36), db.ForeignKey("quizzes.id"), nullable=False)
-    user_id = db.Column(db.String(36), db.ForeignKey("users.id"), nullable=False)
+    id = db.Column(
+        db.String(36), primary_key=True, default=lambda: str(uuid.uuid4())
+    )
+    quiz_id = db.Column(
+        db.String(36), db.ForeignKey("quizzes.id"), nullable=False
+    )
+    user_id = db.Column(
+        db.String(36), db.ForeignKey("users.id"), nullable=False
+    )
 
     # ── Résultats ─────────────────────────────────────────────
     score = db.Column(db.Integer, nullable=False, default=0)
@@ -23,7 +29,9 @@ class QuizResult(db.Model):
     )
 
     # ── Relations ─────────────────────────────────────────────
-    user = db.relationship("User", backref=db.backref("quiz_results", lazy="dynamic"))
+    user = db.relationship(
+        "User", backref=db.backref("quiz_results", lazy="dynamic")
+    )
 
     # ── Contrainte : un user ne peut faire un quiz qu'une fois ──
     __table_args__ = (
@@ -38,10 +46,15 @@ class QuizResult(db.Model):
             "user": self.user.to_dict() if self.user else None,
             "score": self.score,
             "total_questions": self.total_questions,
-            "percentage": round((self.score / self.total_questions) * 100) if self.total_questions > 0 else 0,
             "time_spent": self.time_spent,
+            "percentage": round(
+                (self.score / self.total_questions) * 100
+            ) if self.total_questions > 0 else 0,
             "completed_at": self.completed_at.isoformat(),
         }
 
     def __repr__(self):
-        return f"<QuizResult {self.user_id[:8]} | Quiz {self.quiz_id[:8]} | {self.score}/{self.total_questions}>"
+        return (
+            f"<QuizResult {self.user_id[:8]} | Quiz {self.quiz_id[:8]} | "
+            f"{self.score}/{self.total_questions}>"
+        )

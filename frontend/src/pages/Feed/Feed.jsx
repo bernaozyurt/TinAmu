@@ -17,6 +17,7 @@ const Feed = () => {
             setCurrentIndex(0);
         } catch (err) {
             setError("Impossible de charger le feed");
+            console.error(err);
         } finally {
             setLoading(false);
         }

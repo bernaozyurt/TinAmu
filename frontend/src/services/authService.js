@@ -18,6 +18,7 @@ const authService = {
 
         localStorage.setItem('access_token', access_token);
         localStorage.setItem('refresh_token', refresh_token);
+        localStorage.setItem('user_id', user.id);
 
         return { user, access_token, refresh_token };
     },

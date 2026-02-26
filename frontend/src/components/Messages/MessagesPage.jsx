@@ -25,6 +25,7 @@ import './MessagesPage.css';
 function MessagesPage() {
     const dispatch = useDispatch();
     const { conversations, activeConversation, messages, loading } = useSelector(s => s.messaging);
+    const { user } = useSelector(s => s.auth);
     const [newMsg, setNewMsg] = useState('');
     const [searchTerm, setSearchTerm] = useState('');
     const [showCreateGroup, setShowCreateGroup] = useState(false);
@@ -33,7 +34,7 @@ function MessagesPage() {
     // Charger les conversations au montage
     useEffect(() => {
         dispatch(fetchConversations());
-        const socket = connectSocket();
+        connectSocket();
         authenticateSocket();
 
         return () => {
@@ -74,7 +75,7 @@ function MessagesPage() {
         if (conv.nom) return conv.nom;
         if (conv.type === 'GENERALE') return `💬 ${conv.niveau}`;
         if (conv.type === 'PRIVEE' && conv.members?.length) {
-            const other = conv.members.find(m => m.user_id !== localStorage.getItem('user_id'));
+            const other = conv.members.find(m => m.user_id !== user?.id);
             return other ? `Conversation privée` : 'Privée';
         }
         return `Conversation #${conv.id}`;
@@ -167,7 +168,7 @@ function MessagesPage() {
                             {[...messages].reverse().map(msg => (
                                 <div
                                     key={msg.id}
-                                    className={`message ${msg.sender_id === localStorage.getItem('user_id') ? 'sent' : 'received'}`}
+                                    className={`message ${msg.sender_id === user?.id ? 'sent' : 'received'}`}
                                 >
                                     {msg.sender && (
                                         <div className="message-sender">{msg.sender.prenom}</div>

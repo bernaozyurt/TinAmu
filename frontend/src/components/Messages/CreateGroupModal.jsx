@@ -18,8 +18,8 @@ function CreateGroupModal({ onClose }) {
 
     useEffect(() => {
         if (searchTerm.length < 2) {
-            setSearchResults([]);
-            return;
+            const t = setTimeout(() => setSearchResults([]), 0);
+            return () => clearTimeout(t);
         }
         const timer = setTimeout(async () => {
             try {
@@ -27,7 +27,7 @@ function CreateGroupModal({ onClose }) {
                 setSearchResults(data.users.filter(
                     u => !selectedMembers.find(m => m.id === u.id)
                 ));
-            } catch (e) { /* ignore */ }
+            } catch { /* ignore */ }
         }, 300);
         return () => clearTimeout(timer);
     }, [searchTerm, selectedMembers]);
@@ -51,7 +51,7 @@ function CreateGroupModal({ onClose }) {
                 memberIds: selectedMembers.map(m => m.id),
             })).unwrap();
             onClose();
-        } catch (e) {
+        } catch {
             setLoading(false);
         }
     };

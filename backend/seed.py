@@ -18,6 +18,10 @@ from app.models.user import User, NiveauEnum
 from app.models.follow import Follow
 from app.models.conversation import Conversation, ConversationMember
 from app.models.message import Message
+from app.models.quiz import Quiz, DifficultyEnum
+from app.models.quiz_result import QuizResult
+from app.models.question import Question, Option, QuestionType
+from app.models.resource import Resource, FileTypeEnum, ResourceRating
 from app.services.conversation_service import (
     create_general_conversation,
     add_user_to_general_conversation,
@@ -92,6 +96,12 @@ STUDENTS = [
 
 with app.app_context():
     print("🗑️  Nettoyage de la base de données...")
+    Option.query.delete()
+    Question.query.delete()
+    QuizResult.query.delete()
+    Quiz.query.delete()
+    ResourceRating.query.delete()
+    Resource.query.delete()
     Message.query.delete()
     ConversationMember.query.delete()
     Conversation.query.delete()
@@ -146,6 +156,76 @@ with app.app_context():
     for user in users:
         add_user_to_general_conversation(user.id, user.niveau.value)
     print(f"   ✅ {len(users)} étudiants ajoutés à leur conversation.")
+
+    print("📚 Création des ressources pédagogiques...")
+    resources = [
+        {
+            "title": "Cours complet sur Python",
+            "description": "Un guide complet pour débutants couvrant les bases du langage.",
+            "file_type": FileTypeEnum.PDF,
+            "matiere": "Programmation",
+            "niveau": "L1",
+            "created_by": users[0].id # Alice
+        },
+        {
+            "title": "Projet React / Vite",
+            "description": "Structure de base pour un projet web moderne.",
+            "file_type": FileTypeEnum.CODE,
+            "matiere": "Développement Web",
+            "niveau": "L2",
+            "created_by": users[1].id # Bob
+        },
+        {
+            "title": "Mémo Sécurité Informatique",
+            "description": "Les 10 points essentiels pour sécuriser son code.",
+            "file_type": FileTypeEnum.IMAGE,
+            "matiere": "Sécurité",
+            "niveau": "M1",
+            "created_by": users[5].id # François
+        }
+    ]
+    for r in resources:
+        res = Resource(**r)
+        db.session.add(res)
+    db.session.commit()
+    print(f"   ✅ {len(resources)} ressources créées.")
+
+    print("📝 Création des quiz (Multi-types)...")
+    quiz1 = Quiz(
+        title="Quiz Culture Info",
+        description="Testez vos connaissances générales en informatique !",
+        difficulty=DifficultyEnum.FACILE,
+        is_published=True,
+        created_by=users[3].id # David
+    )
+    db.session.add(quiz1)
+    db.session.commit()
+
+    q1 = Question(quiz_id=quiz1.id, text="Qui est le créateur de Python ?", type=QuestionType.MCQ, order=0)
+    db.session.add(q1)
+    db.session.commit()
+    db.session.add_all([
+        Option(question_id=q1.id, text="Guido van Rossum", is_correct=True, order=0),
+        Option(question_id=q1.id, text="Elon Musk", is_correct=False, order=1),
+        Option(question_id=q1.id, text="Mark Zuckerberg", is_correct=False, order=2),
+        Option(question_id=q1.id, text="Linus Torvalds", is_correct=False, order=3),
+    ])
+
+    q2 = Question(quiz_id=quiz1.id, text="Le HTML est un langage de programmation.", type=QuestionType.BOOLEAN, order=1)
+    db.session.add(q2)
+    db.session.commit()
+    db.session.add_all([
+        Option(question_id=q2.id, text="Vrai", is_correct=False, order=0),
+        Option(question_id=q2.id, text="Faux", is_correct=True, order=1),
+    ])
+
+    q3 = Question(quiz_id=quiz1.id, text="Quel est le nom de l'IA développée par OpenAI ?", type=QuestionType.SHORT_ANSWER, order=2)
+    db.session.add(q3)
+    db.session.commit()
+    db.session.add(Option(question_id=q3.id, text="ChatGPT", is_correct=True, order=0))
+
+    db.session.commit()
+    print("   ✅ 1 Quiz créé avec 3 types de questions.")
 
     print("\n" + "=" * 55)
     print("🎉 Seed terminé avec succès !")

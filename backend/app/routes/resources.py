@@ -11,6 +11,7 @@ Endpoints :
 
 from flask import Blueprint, request, jsonify
 from flask_jwt_extended import jwt_required, get_jwt_identity
+import os
 from sqlalchemy import desc
 
 from app import db
@@ -30,6 +31,7 @@ def list_resources():
     file_type = request.args.get('file_type')
     niveau = request.args.get('niveau')
     matiere = request.args.get('matiere')
+    created_by = request.args.get('created_by')
 
     query = Resource.query
     if file_type:
@@ -41,6 +43,8 @@ def list_resources():
         query = query.filter_by(niveau=niveau)
     if matiere:
         query = query.filter(Resource.matiere.ilike(f'%{matiere}%'))
+    if created_by:
+        query = query.filter_by(created_by=created_by)
 
     pagination = query.order_by(desc(Resource.created_at)).paginate(
         page=page, per_page=per_page, error_out=False
@@ -60,15 +64,27 @@ def list_resources():
 @jwt_required()
 def create_resource():
     """
-    Créer une nouvelle ressource.
+    Créer une nouvelle ressource (avec option d'upload de fichier).
 
-    Body JSON :
-        title     — obligatoire
-        file_type — PDF | CODE | IMAGE | AUTRE
-        description, matiere, niveau, file_url — optionnels
+    Body (multipart/form-data) :
+        title       — obligatoire
+        file_type   — PDF | CODE | IMAGE | AUTRE
+        resource_file — le fichier à uploader (optionnel si file_url est fourni)
+        file_url    — URL externe (optionnel si resource_file est fourni)
+        description, matiere, niveau — optionnels
     """
+    from werkzeug.utils import secure_filename
+    from flask import current_app
+
     user_id = get_jwt_identity()
-    data = request.get_json(silent=True) or {}
+    
+    # On gère le multipart/form-data ou le JSON
+    if request.content_type and 'multipart/form-data' in request.content_type:
+        data = request.form
+        file = request.files.get('resource_file')
+    else:
+        data = request.get_json(silent=True) or {}
+        file = None
 
     if not data.get('title'):
         return jsonify({'message': 'Le titre est obligatoire'}), 422
@@ -78,11 +94,25 @@ def create_resource():
     except ValueError:
         return jsonify({'message': 'Type invalide. Valeurs : PDF, CODE, IMAGE, AUTRE'}), 422
 
+    file_url = data.get('file_url')
+
+    # Si un fichier est uploadé, on le sauvegarde
+    if file and file.filename:
+        filename = secure_filename(file.filename)
+        # On peut préfixer par l'ID user ou un timestamp pour éviter les collisions
+        import time
+        filename = f"{int(time.time())}_{filename}"
+        
+        file_path = os.path.join(current_app.config['UPLOAD_FOLDER'], filename)
+        file.save(file_path)
+        # L'URL devient celle de notre serveur
+        file_url = f"/uploads/{filename}"
+
     resource = Resource(
         title=data['title'],
         description=data.get('description'),
         file_type=file_type,
-        file_url=data.get('file_url'),
+        file_url=file_url,
         matiere=data.get('matiere'),
         niveau=data.get('niveau'),
         created_by=user_id,

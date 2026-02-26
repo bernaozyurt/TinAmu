@@ -243,3 +243,56 @@
     margin-bottom: 1.5rem;
     font-weight: 500;
 }
+/* ── Types Spécifiques ─────────────────────────────────────────── */
+
+/* SHORT_ANSWER */
+.short-answer-container {
+    margin: 1rem 0;
+}
+
+.short-answer-input {
+    width: 100%;
+    padding: 1rem 1.25rem;
+    font-size: 1.1rem;
+    border: 2px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-bg);
+    transition: all 0.2s;
+}
+
+.short-answer-input:focus {
+    outline: none;
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15);
+}
+
+/* BOOLEAN */
+.boolean-options-play {
+    display: flex;
+    gap: 1.5rem;
+    margin-top: 1rem;
+}
+
+.quiz-option-bool {
+    flex: 1;
+    padding: 2rem 1.5rem;
+    font-size: 1.25rem;
+    font-weight: 700;
+    text-align: center;
+    border: 2px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background: var(--color-bg);
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.quiz-option-bool:hover {
+    border-color: var(--color-primary);
+    background: var(--color-primary-light);
+}
+
+.quiz-option-bool.selected {
+    border-color: var(--color-primary);
+    background: var(--color-primary-light);
+    box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15);
+}

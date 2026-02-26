@@ -15,11 +15,15 @@ import QuizPlay from './pages/Quiz/QuizPlay';
 import QuizResult from './pages/Quiz/QuizResult';
 import QuizCreate from './pages/Quiz/QuizCreate';
 import Leaderboard from './pages/Quiz/Leaderboard';
+import Profile from './pages/Profile/Profile';
 
 // ── M2 : Ressources ──
 import ResourceList from './pages/Resources/ResourceList';
 import ResourceUpload from './pages/Resources/ResourceUpload';
 import ResourceDetail from './pages/Resources/ResourceDetail';
+
+// ── M4 : Feed Custom ──
+import PostDetail from './pages/Feed/PostDetail';
 
 /**
  * App — Configuration du routing principal.
@@ -41,6 +45,7 @@ function App() {
 
             {/* Feed (M1) */}
             <Route path="/feed" element={<Feed />} />
+            <Route path="/feed/post/:id" element={<PostDetail />} />
 
             {/* Quiz (M2) */}
             <Route path="/quiz" element={<QuizList />} />
@@ -59,7 +64,8 @@ function App() {
             <Route path="/search" element={<SearchPage />} />
 
             {/* Profil (M4) */}
-            <Route path="/profile" element={<div>Profil — à implémenter (M4)</div>} />
+            <Route path="/profile" element={<Profile />} />
+            <Route path="/profile/:id" element={<Profile />} />
           </Route >
         </Route >
 

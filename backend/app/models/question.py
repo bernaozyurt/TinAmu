@@ -1,7 +1,14 @@
+import enum
 import uuid
 from datetime import datetime, timezone
 
 from app import db
+
+
+class QuestionType(enum.Enum):
+    MCQ = "MCQ"  # Multiple Choice
+    BOOLEAN = "BOOLEAN"  # True/False
+    SHORT_ANSWER = "SHORT_ANSWER"  # Text input
 
 
 class Question(db.Model):
@@ -11,6 +18,7 @@ class Question(db.Model):
     id = db.Column(db.String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
     quiz_id = db.Column(db.String(36), db.ForeignKey("quizzes.id"), nullable=False)
     text = db.Column(db.Text, nullable=False)
+    type = db.Column(db.Enum(QuestionType), nullable=False, default=QuestionType.MCQ)
     order = db.Column(db.Integer, nullable=False, default=0)
 
     # ── Méta ──────────────────────────────────────────────────
@@ -28,6 +36,7 @@ class Question(db.Model):
             "id": self.id,
             "quiz_id": self.quiz_id,
             "text": self.text,
+            "type": self.type.value,
             "order": self.order,
             "options_count": self.options.count(),
             "created_at": self.created_at.isoformat(),

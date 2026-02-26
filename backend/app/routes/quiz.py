@@ -19,7 +19,7 @@ from sqlalchemy import desc
 
 from app import db
 from app.models.quiz import Quiz, DifficultyEnum
-from app.models.question import Question, Option
+from app.models.question import Question, Option, QuestionType
 from app.models.quiz_result import QuizResult
 from app.models.user import User
 
@@ -35,6 +35,7 @@ def list_quizzes():
     page = request.args.get('page', 1, type=int)
     per_page = request.args.get('per_page', 10, type=int)
     difficulty = request.args.get('difficulty')
+    author_id = request.args.get('author_id')
 
     query = Quiz.query.filter_by(is_published=True)
     if difficulty:
@@ -42,6 +43,9 @@ def list_quizzes():
             query = query.filter_by(difficulty=DifficultyEnum(difficulty))
         except ValueError:
             return jsonify({'message': 'Difficulté invalide'}), 400
+    
+    if author_id:
+        query = query.filter_by(created_by=author_id)
 
     pagination = query.order_by(desc(Quiz.created_at)).paginate(
         page=page, per_page=per_page, error_out=False
@@ -267,11 +271,24 @@ def submit_quiz(quiz_id):
     score = 0
     total_questions = quiz.questions.count()
 
-    for question in quiz.questions:
-        chosen_option_id = answers.get(question.id)
-        if chosen_option_id:
-            option = Option.query.get(chosen_option_id)
-            if option and option.question_id == question.id and option.is_correct:
+    # answers est une liste de {'question_id': ..., 'option_id': ..., 'text_answer': ...}
+    for ans_data in data.get('answers', []):
+        q_id = ans_data.get('question_id')
+        question = Question.query.get(q_id)
+        if not question or question.quiz_id != quiz.id:
+            continue
+
+        if question.type in [QuestionType.MCQ, QuestionType.BOOLEAN]:
+            opt_id = ans_data.get('option_id')
+            if opt_id:
+                option = Option.query.get(opt_id)
+                if option and option.question_id == question.id and option.is_correct:
+                    score += 1
+        elif question.type == QuestionType.SHORT_ANSWER:
+            text_ans = ans_data.get('text_answer', '').strip().lower()
+            # On récupère la bonne réponse (l'option unique marquée correcte)
+            correct_opt = Option.query.filter_by(question_id=question.id, is_correct=True).first()
+            if correct_opt and correct_opt.text.strip().lower() == text_ans:
                 score += 1
 
     # Enregistrer le résultat (ou mettre à jour si déjà existant)

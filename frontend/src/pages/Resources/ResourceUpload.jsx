@@ -17,11 +17,12 @@ export default function ResourceUpload() {
         matiere: '',
         niveau: 'L1',
     });
+    const [resourceFile, setResourceFile] = useState(null);
     const [formError, setFormError] = useState('');
 
     const validate = () => {
         if (!form.title.trim()) return 'Le titre est obligatoire.';
-        if (!form.file_url.trim()) return "L'URL du fichier est obligatoire.";
+        if (!form.file_url.trim() && !resourceFile) return "Un fichier ou une URL est obligatoire.";
         if (!form.matiere.trim()) return 'La matière est obligatoire.';
         return null;
     };
@@ -29,13 +30,27 @@ export default function ResourceUpload() {
     const handleSubmit = async (e) => {
         e.preventDefault();
         const err = validate();
-        if (err) {
+        if (err && !resourceFile) { // Autoriser le manque d'URL si un fichier est présent
             setFormError(err);
             return;
         }
         setFormError('');
 
-        const result = await dispatch(createResource(form));
+        // Utilisation de FormData pour supporter l'upload de fichier
+        const formData = new FormData();
+        formData.append('title', form.title);
+        formData.append('description', form.description);
+        formData.append('file_type', form.file_type);
+        formData.append('matiere', form.matiere);
+        formData.append('niveau', form.niveau);
+
+        if (resourceFile) {
+            formData.append('resource_file', resourceFile);
+        } else {
+            formData.append('file_url', form.file_url);
+        }
+
+        const result = await dispatch(createResource(formData));
         if (createResource.fulfilled.match(result)) {
             navigate('/resources');
         }
@@ -79,15 +94,36 @@ export default function ResourceUpload() {
                     </div>
 
                     <div className="form-group">
-                        <label htmlFor="file_url">URL du fichier *</label>
-                        <input
-                            id="file_url"
-                            type="url"
-                            placeholder="https://example.com/mon-fichier.pdf"
-                            value={form.file_url}
-                            onChange={(e) => setForm({ ...form, file_url: e.target.value })}
-                        />
-                        <span className="form-hint">Lien vers Google Drive, GitHub, Dropbox, etc.</span>
+                        <label>Contenu de la ressource *</label>
+                        <div className="upload-options">
+                            <div className="upload-option">
+                                <label htmlFor="resource_file" className="file-input-label glass">
+                                    {resourceFile ? `📂 ${resourceFile.name}` : '📁 Choisir un fichier'}
+                                </label>
+                                <input
+                                    id="resource_file"
+                                    type="file"
+                                    onChange={(e) => {
+                                        setResourceFile(e.target.files[0]);
+                                        setForm({ ...form, file_url: '' });
+                                    }}
+                                    style={{ display: 'none' }}
+                                />
+                            </div>
+                            <div className="divider">OU</div>
+                            <input
+                                id="file_url"
+                                type="url"
+                                placeholder="URL du fichier (Google Drive, GitHub...)"
+                                value={form.file_url}
+                                onChange={(e) => {
+                                    setForm({ ...form, file_url: e.target.value });
+                                    setResourceFile(null);
+                                }}
+                                disabled={!!resourceFile}
+                            />
+                        </div>
+                        <span className="form-hint">Importez un fichier directement ou renseignez un lien externe.</span>
                     </div>
 
                     <div className="form-row">

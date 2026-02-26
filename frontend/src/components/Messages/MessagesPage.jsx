@@ -43,6 +43,18 @@ function MessagesPage() {
         };
     }, [dispatch]);
 
+    // Sélection automatique si un convId est présent dans l'URL
+    useEffect(() => {
+        const queryParams = new URLSearchParams(window.location.search);
+        const convId = queryParams.get('convId');
+        if (convId && conversations.length > 0) {
+            const conv = conversations.find(c => String(c.id) === String(convId));
+            if (conv) {
+                dispatch(setActiveConversation(conv));
+            }
+        }
+    }, [conversations, dispatch]);
+
     // Écouter les messages en temps réel
     useEffect(() => {
         onNewMessage((msg) => {

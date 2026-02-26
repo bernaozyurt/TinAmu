@@ -234,3 +234,39 @@
         grid-template-columns: 1fr;
     }
 }
+/* Types de questions */
+.type-select {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    font-size: 1rem;
+    background: var(--color-bg);
+}
+
+.boolean-options {
+    display: flex;
+    gap: 15px;
+    margin-top: 10px;
+}
+
+.btn-bool {
+    flex: 1;
+    padding: 12px;
+    border: 2px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-bg);
+    cursor: pointer;
+    font-weight: 600;
+    transition: all 0.2s ease;
+}
+
+.btn-bool.active {
+    border-color: var(--color-success);
+    background: var(--color-success-light);
+    color: var(--color-success);
+}
+
+.btn-bool:hover:not(.active) {
+    background: var(--color-bg-hover);
+}

@@ -58,3 +58,36 @@ def swipe():
         }), 201
     except Exception as e:
         return jsonify({"message": str(e)}), 400
+
+@feed_bp.route('/users/<string:user_id>', methods=['GET'])
+@jwt_required()
+def get_user_posts(user_id):
+    """
+    Récupérer les posts d'un utilisateur spécifique.
+    """
+    posts = feed_service.get_user_posts(user_id)
+    return jsonify([p.to_dict() for p in posts]), 200
+
+@feed_bp.route('/posts/<string:post_id>', methods=['GET'])
+@jwt_required()
+def get_post(post_id):
+    """
+    Récupérer le détail d'un post.
+    """
+    post = feed_service.get_post_by_id(post_id)
+    return jsonify(post.to_dict()), 200
+@feed_bp.route('/posts/<string:post_id>/connect', methods=['POST'])
+@jwt_required()
+def connect_to_post(post_id):
+    """
+    Se connecter à un post et créer une discussion.
+    """
+    user_id = get_jwt_identity()
+    try:
+        conv = feed_service.connect_to_post(user_id, post_id)
+        return jsonify({
+            "message": "Connexion établie !",
+            "conversation_id": conv.id
+        }), 201
+    except Exception as e:
+        return jsonify({"message": str(e)}), 400

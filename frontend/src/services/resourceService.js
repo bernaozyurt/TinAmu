@@ -22,10 +22,13 @@ const resourceService = {
     },
 
     /**
-     * Créer une nouvelle ressource
+     * Créer une nouvelle ressource (supporte JSON ou FormData pour upload)
      */
     createResource: async (resourceData) => {
-        const response = await api.post('/resources', resourceData);
+        const isFormData = resourceData instanceof FormData;
+        const response = await api.post('/resources', resourceData, {
+            headers: isFormData ? { 'Content-Type': 'multipart/form-data' } : {}
+        });
         return response.data;
     },
 

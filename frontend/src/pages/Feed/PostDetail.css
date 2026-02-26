@@ -1,0 +1,163 @@
+.post-detail-container {
+    max-width: 800px;
+    margin: 2rem auto;
+    padding: 0 1rem;
+    color: white;
+}
+
+.post-detail-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+}
+
+.back-btn {
+    padding: 0.5rem 1rem;
+    color: white;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 12px;
+    cursor: pointer;
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.post-type-badge {
+    padding: 0.4rem 1rem;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 800;
+    text-transform: uppercase;
+}
+
+.post-type-badge.aide-offerte {
+    background: rgba(16, 185, 129, 0.2);
+    color: #10b981;
+}
+
+.post-type-badge.aide-demandee {
+    background: rgba(245, 158, 11, 0.2);
+    color: #f59e0b;
+}
+
+.post-type-badge.partage {
+    background: rgba(59, 130, 246, 0.2);
+    color: #3b82f6;
+}
+
+.post-detail-content {
+    padding: 2.5rem;
+}
+
+.author-card {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding-bottom: 2rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    margin-bottom: 2rem;
+}
+
+.author-avatar {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    border: 2px solid var(--color-primary);
+}
+
+.author-info h3 {
+    margin: 0;
+    font-size: 1.2rem;
+}
+
+.author-info p {
+    margin: 0.2rem 0 0;
+    color: #94a3b8;
+    font-size: 0.9rem;
+}
+
+.post-title {
+    font-size: 2.5rem;
+    margin: 0 0 1rem 0;
+    background: linear-gradient(to right, #fff, #a78bfa);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.post-meta {
+    display: flex;
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+    font-size: 0.95rem;
+}
+
+.post-topic {
+    color: var(--color-primary);
+    font-weight: 700;
+}
+
+.post-date {
+    color: #64748b;
+}
+
+.post-text {
+    font-size: 1.15rem;
+    line-height: 1.8;
+    color: #e2e8f0;
+    white-space: pre-wrap;
+    margin-bottom: 2.5rem;
+}
+
+.post-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.8rem;
+    margin-bottom: 3rem;
+}
+
+.tag {
+    background: rgba(167, 139, 250, 0.1);
+    color: #a78bfa;
+    padding: 0.3rem 0.8rem;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    font-weight: 500;
+}
+
+.post-actions {
+    display: flex;
+    justify-content: center;
+}
+
+.contact-btn {
+    padding: 1rem 3rem;
+    background: var(--color-primary);
+    color: white;
+    border: none;
+    border-radius: 16px;
+    font-weight: 800;
+    font-size: 1.1rem;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    box-shadow: 0 10px 20px -5px rgba(167, 139, 250, 0.4);
+}
+
+.contact-btn:hover {
+    transform: scale(1.05);
+    box-shadow: 0 15px 30px -5px rgba(167, 139, 250, 0.6);
+}
+
+.contact-btn.connected {
+    background: #10b981;
+    box-shadow: 0 10px 20px -5px rgba(16, 185, 129, 0.4);
+    cursor: default;
+    transform: none;
+}
+
+.loading-container,
+.error-container {
+    text-align: center;
+    padding: 5rem;
+    margin: 4rem auto;
+    max-width: 500px;
+    font-size: 1.2rem;
+}

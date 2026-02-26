@@ -207,6 +207,19 @@ export default function QuizCreate() {
                             </div>
 
                             <div className="form-group">
+                                <label>Type de question</label>
+                                <select
+                                    value={q.type || 'MCQ'}
+                                    onChange={(e) => updateQuestion(qIdx, 'type', e.target.value)}
+                                    className="type-select"
+                                >
+                                    <option value="MCQ">Multiple Choice (QCM)</option>
+                                    <option value="BOOLEAN">Vrai / Faux</option>
+                                    <option value="SHORT_ANSWER">Réponse Courte</option>
+                                </select>
+                            </div>
+
+                            <div className="form-group">
                                 <input
                                     type="text"
                                     placeholder="Texte de la question..."
@@ -216,26 +229,66 @@ export default function QuizCreate() {
                             </div>
 
                             <div className="options-list">
-                                {q.options.map((o, oIdx) => (
-                                    <div key={oIdx} className="option-row">
-                                        <button
-                                            type="button"
-                                            className={`option-correct-btn ${o.is_correct ? 'is-correct' : ''}`}
-                                            onClick={() => setCorrectOption(qIdx, oIdx)}
-                                            title="Marquer comme bonne réponse"
-                                        >
-                                            {o.is_correct ? '✓' : String.fromCharCode(65 + oIdx)}
-                                        </button>
+                                {q.type === 'SHORT_ANSWER' ? (
+                                    <div className="option-row">
+                                        <div className="option-correct-btn is-correct">✓</div>
                                         <input
                                             type="text"
-                                            placeholder={`Option ${String.fromCharCode(65 + oIdx)}`}
-                                            value={o.text}
-                                            onChange={(e) =>
-                                                updateOption(qIdx, oIdx, 'text', e.target.value)
-                                            }
+                                            placeholder="La réponse attendue..."
+                                            value={q.options[0]?.text || ''}
+                                            onChange={(e) => {
+                                                const newOptions = [{ text: e.target.value, is_correct: true, order: 0 }];
+                                                updateQuestion(qIdx, 'options', newOptions);
+                                            }}
                                         />
                                     </div>
-                                ))}
+                                ) : q.type === 'BOOLEAN' ? (
+                                    <div className="boolean-options">
+                                        <button
+                                            type="button"
+                                            className={`btn-bool ${q.options.find(o => o.text === 'Vrai')?.is_correct ? 'active' : ''}`}
+                                            onClick={() => {
+                                                const newOptions = [
+                                                    { text: 'Vrai', is_correct: true, order: 0 },
+                                                    { text: 'Faux', is_correct: false, order: 1 }
+                                                ];
+                                                updateQuestion(qIdx, 'options', newOptions);
+                                            }}
+                                        >Vrai</button>
+                                        <button
+                                            type="button"
+                                            className={`btn-bool ${q.options.find(o => o.text === 'Faux')?.is_correct ? 'active' : ''}`}
+                                            onClick={() => {
+                                                const newOptions = [
+                                                    { text: 'Vrai', is_correct: false, order: 0 },
+                                                    { text: 'Faux', is_correct: true, order: 1 }
+                                                ];
+                                                updateQuestion(qIdx, 'options', newOptions);
+                                            }}
+                                        >Faux</button>
+                                    </div>
+                                ) : (
+                                    q.options.map((o, oIdx) => (
+                                        <div key={oIdx} className="option-row">
+                                            <button
+                                                type="button"
+                                                className={`option-correct-btn ${o.is_correct ? 'is-correct' : ''}`}
+                                                onClick={() => setCorrectOption(qIdx, oIdx)}
+                                                title="Marquer comme bonne réponse"
+                                            >
+                                                {o.is_correct ? '✓' : String.fromCharCode(65 + oIdx)}
+                                            </button>
+                                            <input
+                                                type="text"
+                                                placeholder={`Option ${String.fromCharCode(65 + oIdx)}`}
+                                                value={o.text}
+                                                onChange={(e) =>
+                                                    updateOption(qIdx, oIdx, 'text', e.target.value)
+                                                }
+                                            />
+                                        </div>
+                                    ))
+                                )}
                             </div>
                         </div>
                     ))}

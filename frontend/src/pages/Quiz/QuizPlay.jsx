@@ -47,10 +47,14 @@ export default function QuizPlay() {
         clearInterval(timerRef.current);
 
         const timeSpent = Math.floor((Date.now() - startTimeRef.current) / 1000);
-        const answersList = Object.entries(answers).map(([questionId, optionId]) => ({
-            question_id: questionId,
-            option_id: optionId,
-        }));
+        const answersList = Object.entries(answers).map(([questionId, answer]) => {
+            const q = session.questions.find(quest => quest.id === questionId);
+            if (q.type === 'MCQ' || q.type === 'BOOLEAN') {
+                return { question_id: questionId, option_id: answer };
+            } else {
+                return { question_id: questionId, text_answer: answer };
+            }
+        });
 
         dispatch(submitQuiz({ quizId: id, answers: answersList, timeSpent }));
     }, [submitted, answers, dispatch, id]);
@@ -132,18 +136,42 @@ export default function QuizPlay() {
                     <h3 className="quiz-question-text">{question.text}</h3>
 
                     <div className="quiz-options">
-                        {question.options.map((option, idx) => (
-                            <button
-                                key={option.id}
-                                className={`quiz-option ${answers[question.id] === option.id ? 'selected' : ''}`}
-                                onClick={() => selectOption(question.id, option.id)}
-                            >
-                                <span className="option-letter">
-                                    {String.fromCharCode(65 + idx)}
-                                </span>
-                                <span className="option-text">{option.text}</span>
-                            </button>
-                        ))}
+                        {question.type === 'SHORT_ANSWER' ? (
+                            <div className="short-answer-container">
+                                <input
+                                    type="text"
+                                    className="short-answer-input"
+                                    placeholder="Votre réponse..."
+                                    value={answers[question.id] || ''}
+                                    onChange={(e) => setAnswers(prev => ({ ...prev, [question.id]: e.target.value }))}
+                                />
+                            </div>
+                        ) : question.type === 'BOOLEAN' ? (
+                            <div className="boolean-options-play">
+                                {question.options.map((option) => (
+                                    <button
+                                        key={option.id}
+                                        className={`quiz-option-bool ${answers[question.id] === option.id ? 'selected' : ''}`}
+                                        onClick={() => selectOption(question.id, option.id)}
+                                    >
+                                        {option.text}
+                                    </button>
+                                ))}
+                            </div>
+                        ) : (
+                            question.options.map((option, idx) => (
+                                <button
+                                    key={option.id}
+                                    className={`quiz-option ${answers[question.id] === option.id ? 'selected' : ''}`}
+                                    onClick={() => selectOption(question.id, option.id)}
+                                >
+                                    <span className="option-letter">
+                                        {String.fromCharCode(65 + idx)}
+                                    </span>
+                                    <span className="option-text">{option.text}</span>
+                                </button>
+                            ))
+                        )}
                     </div>
                 </div>
 

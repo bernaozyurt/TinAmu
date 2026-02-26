@@ -23,22 +23,6 @@ import ResourceDetail from './pages/Resources/ResourceDetail';
 
 /**
  * App — Configuration du routing principal.
- *
- * Routes publiques :
- *   /login        → Page Login (M1)
- *   /register     → Page Inscription (M1)
- *
- * Routes protégées (via ProtectedRoute) :
- *   /feed         → Feed Tinder (M1)
- *   /quiz         → Quiz (M2)
- *   /resources    → Ressources (M2)
- *   /messages     → Messagerie (M3)
- *   /search       → Recherche (M3)
- *   /profile      → Profil (M4)
- *
- * Erreurs :
- *   /404          → Page 404
- *   *             → Redirect vers /login
  */
 function App() {
   return (
@@ -55,7 +39,8 @@ function App() {
           <Route element={<Layout />}>
             <Route path="/" element={<Navigate to="/feed" replace />} />
 
-            <Route path="/feed" element={<div>Feed — à implémenter (M1)</div>} />
+            {/* Feed (M1) */}
+            <Route path="/feed" element={<Feed />} />
 
             {/* Quiz (M2) */}
             <Route path="/quiz" element={<QuizList />} />
@@ -69,25 +54,20 @@ function App() {
             <Route path="/resources/upload" element={<ResourceUpload />} />
             <Route path="/resources/:id" element={<ResourceDetail />} />
 
-            <Route path="/messages" element={<div>Messages — à implémenter (M3)</div>} />
-            <Route path="/search" element={<div>Recherche — à implémenter (M3)</div>} />
-
-            <Route path="/feed" element={<Feed />} />
-            <Route path="/quiz" element={<div>Quiz — à implémenter (M2)</div>} />
-            <Route path="/resources" element={<div>Ressources — à implémenter (M2)</div>} />
+            {/* Messagerie & Recherche (M3) */}
             <Route path="/messages" element={<MessagesPage />} />
             <Route path="/search" element={<SearchPage />} />
 
+            {/* Profil (M4) */}
             <Route path="/profile" element={<div>Profil — à implémenter (M4)</div>} />
           </Route >
         </Route >
 
         {/* Fallback */}
-        < Route path="*" element={< NotFound />} />
+        <Route path="*" element={<Navigate to="/404" replace />} />
       </Routes >
     </BrowserRouter >
   );
 }
 
 export default App;
-

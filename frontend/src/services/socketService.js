@@ -11,7 +11,7 @@ export const connectSocket = () => {
     if (socket?.connected) return socket;
 
     socket = io(SOCKET_URL, {
-        transports: ['websocket', 'polling'],
+        transports: ['polling'],
         autoConnect: false,
     });
 

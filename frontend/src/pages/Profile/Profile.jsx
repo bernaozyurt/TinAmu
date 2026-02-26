@@ -3,6 +3,14 @@ import { useParams, Link } from 'react-router-dom';
 import axios from 'axios';
 import './Profile.css';
 
+const getFullUrl = (url) => {
+    if (!url) return null;
+    if (url.startsWith('http')) return url;
+    const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5001/api';
+    const BASE_URL = API_URL.replace('/api', '');
+    return `${BASE_URL}${url.startsWith('/') ? '' : '/'}${url}`;
+};
+
 const Profile = () => {
     const { id } = useParams();
     const [user, setUser] = useState(null);
@@ -81,7 +89,7 @@ const Profile = () => {
                 <div className="profile-info">
                     <div className="avatar-wrapper">
                         <img
-                            src={user.avatar_url || `https://ui-avatars.com/api/?name=${user.prenom}+${user.nom}&background=random`}
+                            src={getFullUrl(user.avatar_url) || `https://ui-avatars.com/api/?name=${user.prenom}+${user.nom}&background=random`}
                             alt={`${user.prenom} ${user.nom}`}
                             className="profile-avatar"
                         />

@@ -62,7 +62,18 @@ export default function ResourceDetail() {
     if (!currentResource) return null;
 
     const r = currentResource;
-    const isOwner = user?.id === r.uploaded_by;
+    const isOwner = user?.id === r.created_by;
+
+    // Calculer l'URL complète du fichier si c'est un upload local
+    const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5001/api';
+    const BASE_URL = API_URL.replace('/api', '');
+    const fullFileUrl = r.file_url?.startsWith('http')
+        ? r.file_url
+        : r.file_url?.startsWith('/')
+            ? `${BASE_URL}${r.file_url}`
+            : r.file_url;
+
+    const author = r.author || r.uploader; // Support des deux noms par sécurité
 
     return (
         <div className="resource-detail-page">
@@ -70,7 +81,7 @@ export default function ResourceDetail() {
                 ← Retour aux ressources
             </button>
 
-            <div className="resource-detail-card">
+            <div className="resource-detail-card glass">
                 <div className="resource-detail-header">
                     <span className="detail-type-icon">{getTypeIcon(r.file_type)}</span>
                     <div>
@@ -78,51 +89,55 @@ export default function ResourceDetail() {
                         <div className="resource-detail-meta">
                             <span className="resource-level">{r.niveau}</span>
                             <span className="resource-matiere">{r.matiere}</span>
-                            <span className="type-label">{r.file_type}</span>
+                            <span className="type-label-badge">{r.file_type}</span>
                         </div>
                     </div>
                 </div>
 
                 {r.description && (
-                    <p className="resource-detail-desc">{r.description}</p>
+                    <div className="resource-description-box">
+                        <p className="resource-detail-desc">{r.description}</p>
+                    </div>
                 )}
 
                 <div className="resource-detail-stats">
                     <div className="detail-stat">
                         <span className="stat-label">Note moyenne</span>
                         <span className="stat-value">
-                            {'★'.repeat(Math.floor(r.average_rating))}
-                            {'☆'.repeat(5 - Math.floor(r.average_rating))}
+                            {'★'.repeat(Math.floor(r.average_rating || 0))}
+                            {'☆'.repeat(5 - Math.floor(r.average_rating || 0))}
                             {' '}{r.average_rating > 0 ? r.average_rating : '—'}
                         </span>
                     </div>
                     <div className="detail-stat">
                         <span className="stat-label">Avis</span>
-                        <span className="stat-value">{r.ratings_count}</span>
+                        <span className="stat-value">{r.ratings_count || 0}</span>
                     </div>
                     <div className="detail-stat">
                         <span className="stat-label">Vues</span>
-                        <span className="stat-value">{r.download_count}</span>
+                        <span className="stat-value">{r.download_count || 0}</span>
                     </div>
                 </div>
 
-                {r.uploader && (
+                {author && (
                     <div className="resource-uploader">
-                        <span className="uploader-avatar">{r.uploader.prenom?.[0]}</span>
-                        <div>
-                            <span className="uploader-name">{r.uploader.prenom} {r.uploader.nom}</span>
-                            <span className="uploader-level">{r.uploader.niveau}</span>
+                        <span className="uploader-avatar">
+                            {author.prenom?.[0] || '?'}
+                        </span>
+                        <div className="uploader-info">
+                            <span className="uploader-name">{author.prenom} {author.nom}</span>
+                            <span className="uploader-level">{author.niveau} • {author.specialite || 'Étudiant'}</span>
                         </div>
                     </div>
                 )}
 
                 <a
-                    href={r.file_url}
+                    href={fullFileUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="btn-download"
+                    className="btn-download-action"
                 >
-                    ⬇ Accéder à la ressource
+                    <span className="btn-icon">⬇</span> Accéder à la ressource
                 </a>
             </div>
 

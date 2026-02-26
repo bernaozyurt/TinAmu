@@ -20,8 +20,7 @@ export default function Login() {
         return errors;
     };
 
-    const handleChange = (e) => {
-        const { name, value } = e.target;
+    const handleChange = ({ target: { name, value } }) => {
         setForm((prev) => ({ ...prev, [name]: value }));
         // Effacer l'erreur du champ modifié
         if (fieldErrors[name]) setFieldErrors((prev) => ({ ...prev, [name]: null }));

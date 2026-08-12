@@ -29,7 +29,7 @@ from app.services.conversation_service import (
 
 app = create_app()
 
-PASSWORD = "TinAMU2026!"
+PASSWORD = os.getenv("SEED_PASSWORD", "change-me")
 
 STUDENTS = [
     {

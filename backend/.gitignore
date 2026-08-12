@@ -2,24 +2,40 @@
 venv/
 .venv/
 env/
+.env
+.env.*
+!.env.example
 
 # Cache Python
 __pycache__/
 *.py[cod]
 *.pyc
 *.pyo
+backend/venv/
+frontend/.venv/
 
 # Variables d'environnement (ne jamais commiter)
 .env
+.env.*
+!env.example
+
+frontend/.env
+backend/.env
 
 # Base de données locale
 *.db
 *.sqlite
+*.sqlite3
+
+#Node 
+frontend/node_modules/
 
 # Logs
 *.log
 
 # Distribution
+frontend/dist/
+backend/dist/
 dist/
 build/
 *.egg-info/
@@ -29,6 +45,3 @@ build/
 .vscode/
 *.swp
 
-.env
-frontend/.env
-backend/.env

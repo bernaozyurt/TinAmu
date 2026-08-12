@@ -28,3 +28,7 @@ build/
 .idea/
 .vscode/
 *.swp
+
+.env
+frontend/.env
+backend/.env

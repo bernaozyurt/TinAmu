@@ -65,7 +65,7 @@ export default function ResourceDetail() {
     const isOwner = user?.id === r.created_by;
 
     // Calculer l'URL complète du fichier si c'est un upload local
-    const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5001/api';
+    const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
     const BASE_URL = API_URL.replace('/api', '');
     const fullFileUrl = r.file_url?.startsWith('http')
         ? r.file_url
